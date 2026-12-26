@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraction Arcade</title>
+<meta name="claude:search" content="A colourful practice game with three modes: turning mixed numbers into improper fractions using pizza pictures, multiplying fractions with multiple-choice answers, and turning fraction ratios into whole-number ratios by picking a multiplier. Players earn XP, build streaks and climb ranks across easy, medium and boss levels, all on one screen with no scrolling. Works like an arcade-style maths drill or fraction game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#211b06);--card:light-dark(#fffaf0,#2e2711);--ink:light-dark(#1d1a14,#fff4d6);--soft:light-dark(#6b5f45,#cbbd94);--acc:#ef476f;--teal:light-dark(#0f7fa6,#4cc3ee);--good:light-dark(#06875f,#3ddc97);--crust:#d98e2b;--cheese:#ffd166;--pep:#c1121f;--empty:light-dark(#f3ead6,#3d3418);--line:light-dark(#e8dcc0,#4a4022)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px;border:0;border-radius:12px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em}
+.fr>span:first-child,.fr>input:first-child{border-bottom:3px solid currentColor;padding:0 .15em}
+.w{margin-right:.05em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:1000px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:clamp(6px,1.5vh,14px) 14px}
+.top{flex:none;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(24px,5vh,42px);line-height:1;font-weight:800}
+.score{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--card);border-radius:12px;padding:2px 12px;font-weight:700;display:flex;gap:5px;align-items:baseline}
+.chip small{color:var(--soft);font-weight:500;font-size:13px}
+.prog{flex:none;height:8px;background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:99px;overflow:hidden;margin-top:clamp(4px,1vh,10px)}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+.prog-l{flex:none;font-size:13px;margin:2px 0 0;opacity:.85}
+.ctrls{flex:none;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:clamp(4px,1vh,10px) 0}
+.modes{display:flex;gap:6px;flex:1 1 360px}
+.modes button{flex:1;background:var(--card);padding:2px 8px;font-weight:700;line-height:1.15;border:3px solid transparent}
+.modes button small{display:block;font-weight:500;font-size:12px;color:var(--soft)}
+.modes button[aria-pressed=true]{border-color:var(--ink)}
+.lvls{display:flex;gap:6px;align-items:center}
+.lvls button{background:transparent;border:2px solid var(--ink);padding:0 14px;font-weight:700}
+.lvls button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{flex:1;min-height:0;display:flex}
+.card{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);border-radius:20px;padding:clamp(10px,2.2vh,24px) clamp(14px,3vw,32px);overflow:auto}
+.q{margin:0;font-size:clamp(15px,2.4vh,19px);font-weight:700}
+.big{font-size:clamp(24px,5.8vh,50px);font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:clamp(2px,1vh,10px) 0}
+.big input{width:2.4em;text-align:center;font-size:inherit;font-weight:800;background:transparent;border:3px dashed var(--teal);border-radius:12px;padding:0}
+.big .fr input{width:2.2em;border-bottom-style:solid;border-radius:12px 12px 0 0;margin-bottom:4px}
+.pzs{display:flex;flex-wrap:wrap;gap:8px;margin:clamp(2px,1vh,10px) 0}
+.pz{width:clamp(40px,11vh,92px);height:auto}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:clamp(4px,1.4vh,14px) 0}
+.opts button{background:var(--bg);font-size:clamp(20px,4.2vh,30px);font-weight:800;padding:4px;min-height:clamp(52px,10vh,88px);display:flex;align-items:center;justify-content:center;border:3px solid transparent}
+.opts button.ok{border-color:var(--good)}.opts button.no{border-color:var(--acc);opacity:.6}
+.mults{display:flex;flex-wrap:wrap;gap:6px;margin:clamp(4px,1vh,10px) 0}
+.mults button{background:var(--bg);font-weight:800;font-size:17px;padding:0 10px;min-width:54px}
+.mults button.no{opacity:.45;text-decoration:line-through}
+.res{border-top:2px dashed var(--line);margin-top:clamp(2px,1vh,8px);padding-top:clamp(2px,.8vh,8px)}
+.res .big{font-size:clamp(22px,4.6vh,40px)}
+.msg{min-height:1.4em;font-weight:700;margin:clamp(2px,1vh,8px) 0 0;font-size:clamp(15px,2.4vh,19px)}
+.msg.good{color:var(--good)}.msg.bad{color:var(--acc)}
+.hint{background:var(--bg);border-radius:12px;padding:6px 12px;margin-top:6px;font-size:15px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:clamp(6px,1.2vh,14px)}
+.act button{padding:4px 20px;font-weight:800;font-size:17px}
+.go{background:var(--acc);color:#fff}
+.sec{background:transparent;border:2px solid var(--ink)!important}
+.boom{position:absolute;left:50%;top:40%;width:12px;height:12px;border-radius:3px;pointer-events:none;animation:boom .9s ease-out forwards}
+@keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
+@media(max-width:640px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.modes button{font-size:14px}.modes button small{display:none}h1{font-size:26px}}
+</style>
+<div class="app">
+  <header class="top">
+    <h1>Fraction Arcade</h1>
+    <div class="score">
+      <div class="chip"><small>XP</small><span id="xp">0</span></div>
+      <div class="chip"><small>Streak</small><span id="streak">0</span></div>
+      <div class="chip"><small>Rank</small><span id="rank">Rookie</span></div>
+    </div>
+  </header>
+  <div class="prog"><i id="prog"></i></div>
+  <p class="prog-l" id="progl"></p>
+  <div class="ctrls">
+    <div class="modes" role="group" aria-label="Game mode">
+      <button data-mode="pizza" aria-pressed="true">Pizza Party<small>Mixed numbers</small></button>
+      <button data-mode="zap" aria-pressed="false">Fraction Zap<small>Multiplying</small></button>
+      <button data-mode="ratio" aria-pressed="false">Ratio Cleaner<small>Fraction ratios</small></button>
+    </div>
+    <div class="lvls" role="group" aria-label="Level">
+      <button data-lvl="easy" aria-pressed="true">Easy</button>
+      <button data-lvl="med" aria-pressed="false">Medium</button>
+      <button data-lvl="boss" aria-pressed="false">Boss</button>
+    </div>
+  </div>
+  <main><section class="card" id="card" aria-live="polite"></section></main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const F=(n,d)=>{const g=gcd(n,d)||1;return [n/g,d/g]};
+const eq=(a,b)=>a[0]*b[1]===b[0]*a[1];
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const mx=(w,n,d)=>(w?`<span class="w">${w}</span>`:'')+(n?fr(n,d):'');
+const show=([n,d])=>d===1?`<span class="w">${n}</span>`:n>d?`<span class="w">${Math.floor(n/d)}</span>${fr(n%d,d)}`:fr(n,d);
+const BASE={easy:10,med:15,boss:25};
+const RANKS=[[0,'Rookie'],[50,'Slice Apprentice'],[150,'Fraction Ninja'],[300,'Ratio Master'],[500,'Grandmaster']];
+const CHEERS=['Nailed it!','Brilliant!','Fraction hero!','Smooth!','Boom, correct!','You make it look easy!'];
+let S={xp:0,streak:0,mode:'pizza',lvl:'easy'};
+let P=null;
+
+function pizza(filled,d){
+  const c=46,r=40;let s=`<svg viewBox="0 0 92 92" class="pz" role="img" aria-label="${filled} of ${d} slices"><circle cx="46" cy="46" r="45" fill="var(--crust)"/>`;
+  for(let i=0;i<d;i++){
+    const a0=i/d*2*Math.PI-Math.PI/2,a1=(i+1)/d*2*Math.PI-Math.PI/2,on=i<filled;
+    s+=`<path d="M${c},${c} L${(c+r*Math.cos(a0)).toFixed(2)},${(c+r*Math.sin(a0)).toFixed(2)} A${r},${r} 0 0 1 ${(c+r*Math.cos(a1)).toFixed(2)},${(c+r*Math.sin(a1)).toFixed(2)} Z" fill="${on?'var(--cheese)':'var(--empty)'}" stroke="var(--crust)" stroke-width="2"/>`;
+    if(on){const m=(a0+a1)/2;s+=`<circle cx="${(c+r*.62*Math.cos(m)).toFixed(1)}" cy="${(c+r*.62*Math.sin(m)).toFixed(1)}" r="${Math.max(2.5,9-d/1.6).toFixed(1)}" fill="var(--pep)"/>`}
+  }
+  return s+'</svg>';
+}
+function pizzas(total,d){
+  const full=Math.floor(total/d),rem=total%d,n=full+(rem?1:0);
+  if(n>6)return '';
+  let s='';for(let i=0;i<full;i++)s+=pizza(d,d);if(rem)s+=pizza(rem,d);
+  return `<div class="pzs">${s}</div>`;
+}
+
+/* ---------- Pizza Party ---------- */
+const PZ={easy:{w:[1,2],ds:[2,3,4],rev:0},med:{w:[1,4],ds:[2,3,4,5,6,8],rev:.3},boss:{w:[2,6],ds:[3,4,5,6,7,8,9,12],rev:.5}};
+function genPizza(){
+  const c=PZ[S.lvl],w=ri(...c.w),d=pick(c.ds),n=ri(1,d-1),N=w*d+n,rev=Math.random()<c.rev;
+  return {kind:'pizza',w,d,n,N,rev};
+}
+function drawPizza(){
+  const {w,d,n,N,rev}=P;
+  return rev
+    ?`<p class="q">Turn this improper fraction into a mixed number</p><div class="big">${fr(N,d)} = <input id="a1" inputmode="numeric" aria-label="whole number"><span class="fr"><input id="a2" inputmode="numeric" aria-label="top number"><span>${d}</span></span></div>${pizzas(N,d)}`
+    :`<p class="q">Turn this mixed number into an improper fraction</p><div class="big">${mx(w,n,d)} = <span class="fr"><input id="a1" inputmode="numeric" aria-label="top number"><span>${d}</span></span></div>${pizzas(N,d)}`;
+}
+function checkPizza(){
+  const a1=+$('#a1').value,a2=P.rev?+$('#a2').value:0;
+  return P.rev?(a1===P.w&&a2===P.n):a1===P.N;
+}
+const hintPizza=()=>P.rev?`How many groups of ${P.d} fit into ${P.N}? That's the whole number. The leftover slices go on top.`:`${P.w} whole pizzas × ${P.d} slices each = ? slices. Then add the ${P.n} extra slices.`;
+const explainPizza=()=>P.rev?`${P.N} ÷ ${P.d} = ${P.w} remainder ${P.n}, so the answer is ${mx(P.w,P.n,P.d)}`:`${P.w} × ${P.d} + ${P.n} = ${P.N}, so the answer is ${fr(P.N,P.d)}`;
+
+/* ---------- Fraction Zap ---------- */
+const ZT={easy:['fw'],med:['fw','ff','mw'],boss:['ff','mw','mm']};
+function genZap(){
+  const t=pick(ZT[S.lvl]);let q,ans,wr=[],hint,ex;
+  if(t==='fw'){const b=ri(2,6),a=ri(1,b-1),k=b*ri(1,5);q=`${fr(a,b)} × ${k}`;ans=F(a*k,b);wr=[F(a*k,1),F(k/b,1),F(a,b*k),F(a+k,b)];hint=`Divide ${k} by ${b}, then multiply by ${a}.`;ex=`${k} ÷ ${b} = ${k/b}, and ${k/b} × ${a} = ${a*k/b}`}
+  if(t==='ff'){const b=ri(2,9),d=ri(2,9),a=ri(1,b-1),c=ri(1,d-1);q=`${fr(a,b)} × ${fr(c,d)}`;ans=F(a*c,b*d);wr=[F(a+c,b+d),F(a*d,b*c),F(a*c,b+d),F(a+c,b*d)];hint='Top × top, bottom × bottom. Cancel first if you can!';ex=`(${a} × ${c}) over (${b} × ${d}) = ${fr(a*c,b*d)} = ${show(ans)}`}
+  if(t==='mw'){const w=ri(1,3),b=ri(2,5),a=ri(1,b-1),k=b*ri(1,4);q=`${mx(w,a,b)} × ${k}`;ans=F((w*b+a)*k,b);wr=[F(w*k*b+a,b),F(w*k,1),F((w+a)*k,1),F(ans[0]+ans[1],ans[1])];hint='Change the mixed number into an improper fraction first.';ex=`${mx(w,a,b)} = ${fr(w*b+a,b)}, and ${fr(w*b+a,b)} × ${k} = ${show(ans)}`}
+  if(t==='mm'){const w1=ri(1,2),b1=ri(2,5),a1=ri(1,b1-1),w2=ri(1,2),b2=ri(2,5),a2=ri(1,b2-1);const i1=w1*b1+a1,i2=w2*b2+a2;q=`${mx(w1,a1,b1)} × ${mx(w2,a2,b2)}`;ans=F(i1*i2,b1*b2);wr=[F(w1*w2*b1*b2+a1*a2,b1*b2),F(i1*b2+i2*b1,b1*b2),F(i1*i2,b1+b2),F(ans[0]+ans[1],ans[1])];hint='Change BOTH mixed numbers into improper fractions first. Don\u2019t multiply the wholes and the fractions separately!';ex=`${fr(i1,b1)} × ${fr(i2,b2)} = ${fr(i1*i2,b1*b2)} = ${show(ans)}`}
+  const opts=[ans];
+  for(const x of wr)if(x[0]>0&&!opts.some(o=>eq(o,x)))opts.push(x);
+  let k=1;while(opts.length<4){const x=F(ans[0]+k*ans[1]*(k%2?1:-1)+(k>2?1:0),ans[1]);if(x[0]>0&&!opts.some(o=>eq(o,x)))opts.push(x);k++}
+  opts.length=4;opts.sort(()=>Math.random()-.5);
+  return {kind:'zap',q,ans,opts,hint,ex};
+}
+function drawZap(){
+  return `<p class="q">Zap the right answer</p><div class="big">${P.q} = ?</div><div class="opts">${P.opts.map((o,i)=>`<button data-o="${i}" aria-label="option ${i+1}">${show(o)}</button>`).join('')}</div>`;
+}
+
+/* ---------- Ratio Cleaner ---------- */
+const MULTS=[2,3,4,5,6,8,10,12,15,20,24];
+const RC={easy:{parts:2,ds:[2,3,4,6],mixed:0},med:{parts:2,ds:[2,3,4,5,6,8],mixed:.6},boss:{parts:3,ds:[2,3,4,6,8,12],mixed:.5}};
+function genRatio(){
+  const c=RC[S.lvl];
+  for(;;){
+    const parts=[];
+    for(let i=0;i<c.parts;i++){
+      if(Math.random()<.15){parts.push([ri(1,3),0,1]);continue}
+      const d=pick(c.ds),n=ri(1,d-1),w=Math.random()<c.mixed?ri(1,2):0;parts.push([w,n,d]);
+    }
+    const L=parts.reduce((m,p)=>lcm(m,p[2]),1);
+    if(L>1&&MULTS.includes(L))return {kind:'ratio',parts,vals:parts.map(([w,n,d])=>F(w*d+n,d)),L,step:1,perfect:false,res:null,tried:[]};
+  }
+}
+function drawRatio(){
+  const top=`<p class="q">${P.step===1?'Pick a multiplier that turns every part into a whole number':'Now write it in simplest form'}</p><div class="big">${P.parts.map(([w,n,d])=>mx(w,n,d)).join(' : ')}</div>`;
+  if(P.step===1)return top+`<div class="mults">${MULTS.map(m=>`<button data-m="${m}" class="${P.tried.includes(m)?'no':''}">×${m}</button>`).join('')}</div><div id="res"></div>`;
+  return top+`<div class="res"><p class="q">After ×${P.m}:</p><div class="big">${P.res.map(show).join(' : ')}</div><p class="q">Simplest form:</p><div class="big">${P.res.map((_,i)=>`<input id="r${i}" inputmode="numeric" aria-label="part ${i+1}">`).join(' : ')}</div></div>`;
+}
+function pickMult(m){
+  const res=P.vals.map(v=>F(v[0]*m,v[1]));
+  if(!res.every(r=>r[1]===1)){
+    P.tried.push(m);P.att++;
+    render();
+    $('#res').innerHTML=`<div class="res"><div class="big">${res.map(show).join(' : ')}</div></div>`;
+    say('Not all whole numbers yet. Try a bigger multiplier!','bad');
+    if(P.att>=2)showHint();
+    return;
+  }
+  P.m=m;P.res=res;P.step=2;P.perfect=m===P.L;
+  render();
+  say(P.perfect?'Perfect pick: the smallest multiplier that works! (+5 bonus)':'That works! Could a smaller multiplier have worked too?','good');
+}
+function checkRatio(){
+  const ints=P.res.map(r=>r[0]),g=ints.reduce((a,b)=>gcd(a,b)),simp=ints.map(x=>x/g);
+  const got=ints.map((_,i)=>+$('#r'+i).value);
+  if(got.every((x,i)=>x===simp[i]))return true;
+  const gg=got.reduce((a,b)=>gcd(a,b));
+  if(got.every(x=>x>0)&&gg>1&&got.every((x,i)=>x/gg===simp[i]))P.near='Same ratio, but you can still divide every part by the same number!';
+  return false;
+}
+const hintRatio=()=>P.step===1?`Look at the bottom numbers: ${[...new Set(P.parts.filter(p=>p[1]).map(p=>p[2]))].join(', ')}. Which is the smallest number they all go into? (Change mixed numbers into improper fractions first!)`:'Find the biggest number that divides into every part, and divide them all by it.';
+const explainRatio=()=>{const ints=P.res.map(r=>r[0]),g=ints.reduce((a,b)=>gcd(a,b));return `Divide every part by ${g}: ${ints.map(x=>x/g).join(' : ')}`};
+
+/* ---------- shared flow ---------- */
+function newProblem(){
+  P=S.mode==='pizza'?genPizza():S.mode==='zap'?genZap():genRatio();
+  P.att=0;P.done=false;render();say('');
+  const f=$('#card input');if(f)f.focus({preventScroll:true});
+}
+function render(){
+  const body=P.kind==='pizza'?drawPizza():P.kind==='zap'?drawZap():drawRatio();
+  const needCheck=!P.done&&(P.kind==='pizza'||(P.kind==='ratio'&&P.step===2));
+  $('#card').innerHTML=body+`<p class="msg" id="msg"></p><div id="hint"></div><div class="act">${needCheck?'<button class="go" id="check">Check</button>':''}${P.done?'<button class="go" id="next">Next problem</button>':'<button class="sec" id="hintb">Hint</button><button class="sec" id="skip">Skip</button>'}</div>`;
+}
+function say(t,cls){const m=$('#msg');if(m){m.innerHTML=t;m.className='msg '+(cls||'')}}
+function showHint(){const h=$('#hint');if(h)h.innerHTML=`<div class="hint">💡 ${P.kind==='pizza'?hintPizza():P.kind==='zap'?P.hint:hintRatio()}</div>`}
+function win(){
+  let g=BASE[S.lvl];if(P.att>0)g=Math.ceil(g/2);
+  if(P.perfect)g+=5;
+  S.streak++;let extra='';if(S.streak%3===0){g+=5;extra=' Streak bonus +5!'}
+  S.xp+=g;P.done=true;save();render();
+  say(`${pick(CHEERS)} +${g} XP.${extra}`,'good');boom();
+  $('#next').focus({preventScroll:true});
+}
+function lose(){
+  P.att++;S.streak=0;save();
+  if(P.att>=2){
+    const ex=P.kind==='pizza'?explainPizza():P.kind==='zap'?P.ex:explainRatio();
+    P.done=true;render();
+    say(`Here's how it works: ${ex}. You'll get the next one!`,'bad');
+    if(P.kind==='zap')$('#card .opts').innerHTML=P.opts.map(o=>`<button disabled class="${eq(o,P.ans)?'ok':'no'}">${show(o)}</button>`).join('');
+  }else{say(P.near||'Not quite. Have another go!','bad');P.near=null;showHint()}
+}
+function rank(x){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++){if(x>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}}return {r,n}}
+function save(){
+  $('#xp').textContent=S.xp;$('#streak').textContent=S.streak;
+  const {r,n}=rank(S.xp);$('#rank').textContent=r[1];
+  $('#prog').style.width=n?((S.xp-r[0])/(n[0]-r[0])*100)+'%':'100%';
+  $('#progl').textContent=n?`${n[0]-S.xp} XP to ${n[1]} · first try = full XP, second try = half`:'Top rank reached!';
+  try{localStorage.setItem('fracArcade',JSON.stringify({xp:S.xp}))}catch(e){}
+}
+function boom(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const card=$('#card'),cols=['#ef476f','#ffd166','#06d6a0','#118ab2','#c1121f'];
+  for(let i=0;i<26;i++){const b=document.createElement('span');b.className='boom';b.style.background=pick(cols);b.style.setProperty('--x',ri(-260,260)+'px');b.style.setProperty('--y',ri(-200,160)+'px');card.appendChild(b);setTimeout(()=>b.remove(),950)}
+}
+function setPressed(sel,attr,val){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val))}
+
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.mode;setPressed('.modes button','mode',S.mode);newProblem()});
+document.querySelector('.lvls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lvl=b.dataset.lvl;setPressed('.lvls button','lvl',S.lvl);newProblem()});
+$('#card').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.id==='next'||b.id==='skip'){if(b.id==='skip')S.streak=0,save();return newProblem()}
+  if(b.id==='hintb')return showHint();
+  if(P.done)return;
+  if(b.id==='check'){
+    const ok=P.kind==='pizza'?checkPizza():checkRatio();
+    return ok?win():lose();
+  }
+  if(b.dataset.o!==undefined){
+    const o=P.opts[+b.dataset.o];
+    if(eq(o,P.ans))return win();
+    b.classList.add('no');b.disabled=true;return lose();
+  }
+  if(b.dataset.m&&!b.classList.contains('no'))return pickMult(+b.dataset.m);
+});
+$('#card').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const c=$('#check');if(c)c.click()}});
+
+function start(d){
+  try{const s=JSON.parse(localStorage.getItem('fracArcade')||'{}');if(s.xp)S.xp=s.xp}catch(e){}
+  if(d&&typeof d.xp==='number')S={...S,...d};
+  setPressed('.modes button','mode',S.mode);setPressed('.lvls button','lvl',S.lvl);
+  save();newProblem();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
